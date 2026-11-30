@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+  <!-- WinUsage: three coloured bars (several providers) on a dark tile -->
+  <rect width="16" height="16" rx="3.5" fill="#1C1D1F"/>
+  <rect x="0.3" y="0.3" width="15.4" height="15.4" rx="3.2" fill="none" stroke="#4A4B50" stroke-width="0.6"/>
+  <rect x="3" y="3" width="10" height="2" rx="1" fill="#3A3B3E"/>
+  <rect x="3" y="3" width="8" height="2" rx="1" fill="#5B9DFF"/>
+  <rect x="3" y="7" width="10" height="2" rx="1" fill="#3A3B3E"/>
+  <rect x="3" y="7" width="5" height="2" rx="1" fill="#3FB950"/>
+  <rect x="3" y="11" width="10" height="2" rx="1" fill="#3A3B3E"/>
+  <rect x="3" y="11" width="9" height="2" rx="1" fill="#F5B840"/>
+</svg>

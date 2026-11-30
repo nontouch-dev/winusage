@@ -1,0 +1,5 @@
+/target
+*.png
+!assets/*.png
+!assets/icon/preview.png
+/dist

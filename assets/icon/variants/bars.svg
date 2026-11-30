@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+  <!-- WinUsage: two usage bars on a dark tile (16-unit grid, crisp at 16/32/48/64/256 px) -->
+  <rect width="16" height="16" rx="3.5" fill="#1C1D1F"/>
+  <rect x="0.3" y="0.3" width="15.4" height="15.4" rx="3.2" fill="none" stroke="#4A4B50" stroke-width="0.6"/>
+  <rect x="3" y="4" width="10" height="3" rx="1.5" fill="#3A3B3E"/>
+  <rect x="3" y="4" width="7" height="3" rx="1.5" fill="#F1F1F1"/>
+  <rect x="3" y="9" width="10" height="3" rx="1.5" fill="#3A3B3E"/>
+  <rect x="3" y="9" width="4" height="3" rx="1.5" fill="#F5B840"/>
+</svg>

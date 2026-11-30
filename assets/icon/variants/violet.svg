@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+  <!-- WinUsage: white usage bars on a violet tile -->
+  <rect width="16" height="16" rx="3.5" fill="#6D5DFC"/>
+  <rect x="3" y="4" width="10" height="3" rx="1.5" fill="#FFFFFF" fill-opacity="0.32"/>
+  <rect x="3" y="4" width="7" height="3" rx="1.5" fill="#FFFFFF"/>
+  <rect x="3" y="9" width="10" height="3" rx="1.5" fill="#FFFFFF" fill-opacity="0.32"/>
+  <rect x="3" y="9" width="4" height="3" rx="1.5" fill="#FFFFFF"/>
+</svg>
