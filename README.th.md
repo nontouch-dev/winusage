@@ -1,284 +1,257 @@
+<div align="center">
+
+<img src="./.github/images/logo.webp" alt="โลโก้ WinUsage" width="140" height="140">
+
 # WinUsage
+
+**รู้โควตา AI ที่ใช้เขียนโค้ดได้ตลอดเวลา ตรงนั้นเลย บน Taskbar ของ Windows**
+
+ไม่ต้องเปิดเว็บไปเช็กอีกแล้วว่า Claude, Codex หรือ Copilot เหลือโควตาอีกเท่าไร
+WinUsage วางโควตาทุกตัวไว้ข้างปุ่ม Start ให้คุณเขียนโค้ดต่อได้ยาวๆ โดยไม่โดนตัดกลางทางแบบไม่ทันตั้งตัว
+
+[![Release][release_image]][release_url]
+[![WinGet][winget_image]][winget_url]
+[![OS][os_image]][release_url]
+[![CPU][cpu_image]][release_url]
+[![Language][language_image]][repo_url]
+[![License][license_image]][license_url]
 
 [English](README.md) | **ภาษาไทย**
 
-โปรแกรมเล็กๆ สำหรับ Windows ที่แสดง **โควตาการใช้งาน AI สำหรับเขียนโค้ด** (เช่น Claude Code, Codex, Cursor)
-ไว้ **ใน taskbar** ตลอดเวลา ไม่ต้องเปิดเว็บไปเช็ก ก็รู้ทันทีว่าใช้ไปกี่เปอร์เซ็นต์แล้ว และอีกนานแค่ไหนโควตาจะรีเซ็ต
+<br>
 
-AI แต่ละตัวจะแสดงเป็นโลโก้ พร้อมแถบหนึ่งหรือสองแถบ บอกเปอร์เซ็นต์ที่ใช้ไปและเวลาที่เหลือก่อนรีเซ็ต
+<img src="./.github/images/widget.gif" width="100%" alt="WinUsage บน taskbar: แถบโควตาของ Claude Code, Codex, Antigravity และ Copilot ค่อยๆ เพิ่มขึ้นตามการใช้งาน">
 
----
+<sub>ข้อมูลตัวอย่าง วางได้สูงสุด 7 AI เรียงกัน แต่ละตัวมีสีของตัวเอง</sub>
 
-## จุดเด่น
-
-- **อยู่ใน taskbar จริงๆ** ไม่ลอยทับหน้าต่างอื่น และถ้าตั้ง taskbar ให้ซ่อนอัตโนมัติ ตัวนี้ก็ซ่อนตามไปด้วย
-- **อยู่ฝั่งซ้ายสุดของ taskbar** ถ้าฝั่งซ้ายมีปุ่มอยู่แล้ว (ตั้ง taskbar ชิดซ้าย) จะขยับไปต่อท้ายปุ่มเหล่านั้น
-  และจะไม่ทับปุ่มอะไรเลย
-- **ดูได้หลาย AI พร้อมกัน** วางเรียงกัน แต่ละตัวมีสีของตัวเอง
-- **ย่อตัวเองเมื่อที่ไม่พอ** (ดูหัวข้อ [ถ้าที่บน taskbar ไม่พอ](#ถ้าที่บน-taskbar-ไม่พอ))
-- **ไม่ต้องกรอกรหัสผ่าน** ใช้ login ที่แอปของ AI แต่ละตัวเก็บไว้ในเครื่องอยู่แล้ว
-- **ไม่มีเซิร์ฟเวอร์ของตัวเอง และไม่เก็บสถิติการใช้งาน** คุยกับเซิร์ฟเวอร์ทางการของ AI แต่ละเจ้าเท่านั้น
-- **ไฟล์เดียว ประมาณ 5 MB** ไม่ต้องติดตั้งโปรแกรมอื่นเพิ่ม
-- **หน้าตั้งค่ามีภาษาไทย**
+</div>
 
 ---
 
-## รองรับ AI ตัวไหนบ้าง
+## ✨ ทำไมถึงจะติดใจ
 
-| AI | ต้องมีอะไรในเครื่อง | แสดงโควตาช่วงไหน |
+- **👀 เห็นตลอด** ใช้ไปกี่เปอร์เซ็นต์ และอีกนานแค่ไหนจะรีเซ็ต แค่เหลือบมองก็รู้ ทั้งวัน
+- **🧩 เหมือนเป็นส่วนหนึ่งของ Windows** อยู่ *ใน* taskbar จริงๆ ไม่ลอยทับหน้าต่างไหน และซ่อนไปพร้อม taskbar เมื่อตั้งให้ซ่อนอัตโนมัติ
+- **🤖 รวมทุก AI ไว้ที่เดียว** Claude Code, Codex, GitHub Copilot, Cursor, Grok, Antigravity และ OpenCode Go เรียงกันให้ดูพร้อมกัน
+- **🖱️ ชี้เมาส์ ดูรายละเอียดได้ทันที** ชี้ที่ AI ตัวไหนก็เห็นเปอร์เซ็นต์ละเอียด เวลารีเซ็ต และอัปเดตล่าสุดเมื่อไร
+- **📏 ไม่เกะกะ** ที่บน taskbar ไม่พอ? ย่อตัวเองทีละขั้น และยอมหลบดีกว่าไปบังปุ่มบน taskbar
+- **🔒 เป็นส่วนตัวตั้งแต่ออกแบบ** ใช้ login ที่มีอยู่แล้วในเครื่อง ไม่ต้องสมัครบัญชี ไม่ถามรหัสผ่าน ไม่มีเซิร์ฟเวอร์ของตัวเอง และไม่แอบเก็บข้อมูล
+- **🪶 เล็กนิดเดียว** ไฟล์เดียวประมาณ 5 MB หน้าตั้งค่ามีทั้งภาษาไทยและอังกฤษ
+
+---
+
+## 🤖 รองรับ AI ตัวไหนบ้าง
+
+| AI | ต้องมีอะไรในเครื่อง | แสดงอะไร |
 | --- | --- | --- |
-| Claude Code | ติดตั้ง Claude Code (CLI) และ login แล้ว | 5 ชั่วโมง, 7 วัน |
-| Codex | ติดตั้ง Codex CLI และ login แล้ว (`codex login`) | 5 ชั่วโมง, 7 วัน |
-| Antigravity | แอป Antigravity login แล้ว | 5 ชั่วโมง, 7 วัน |
-| OpenCode Go | ต้องเป็นแพ็กเสียเงิน และตั้ง workspace ID กับ cookie เอง | 5 ชั่วโมง, 7 วัน หรือ 30 วัน |
-| Cursor | แอป Cursor login แล้ว | รอบบิล, การใช้ API |
-| Grok Build | ติดตั้ง Grok CLI และ login แล้ว (`grok login`) | 7 วัน หรือ 30 วัน |
-| GitHub Copilot | login GitHub CLI (`gh auth login`) หรือ Copilot CLI แล้ว | 30 วัน |
+| **Claude Code** *(เปิดไว้เป็นค่าเริ่มต้น)* | Claude Code (CLI) ที่ติดตั้งและ login แล้ว | โควตา 5 ชั่วโมง และ 7 วัน |
+| **Codex** | Codex CLI ที่ login แล้ว | โควตา 5 ชั่วโมง และ 7 วัน |
+| **GitHub Copilot** | `gh auth login` หรือ Copilot CLI | การใช้งานรายเดือน (30 วัน) |
+| **Cursor** | แอป Cursor ที่ login แล้ว | รอบบิล และการใช้ API |
+| **Grok Build** | Grok CLI ที่ login แล้ว | โควตา 7 วัน หรือ 30 วัน |
+| **Antigravity** | แอป Antigravity ที่ login แล้ว | โควตา 5 ชั่วโมง และ 7 วัน |
+| **OpenCode Go** | แพ็กเสียเงิน พร้อม workspace ID และ cookie | โควตา 5 ชั่วโมง และ 7 วันหรือ 30 วัน |
 
-- **"5 ชั่วโมง"** คือโควตารอบสั้น ใช้หมดแล้วต้องรอให้ครบรอบ ส่วน **"7 วัน"** คือโควตารายสัปดาห์
-- ค่าเริ่มต้นแสดงแค่ **Claude Code** ตัวอื่นเปิดได้ในหน้าตั้งค่า (เอาเมาส์ชี้ที่ชื่อ AI ในหน้าตั้งค่า จะบอกว่าต้อง login แบบไหน)
-- ใช้ Claude บนเว็บหรือแอป desktop อย่างเดียวจะดึงข้อมูลไม่ได้ ต้องมี Claude Code (CLI)
-- Copilot ที่ login ไว้แค่ใน VS Code จะดึงข้อมูลไม่ได้ ต้อง login ผ่าน GitHub CLI หรือ Copilot CLI
+เปิดหรือปิด AI แต่ละตัวได้ในหน้าตั้งค่า ชี้เมาส์ที่ชื่อ AI ในหน้านั้นเพื่อดูว่าต้อง login อย่างไร
 
 <details>
-<summary>ตำแหน่งไฟล์ login ที่โปรแกรมอ่าน (สำหรับคนที่อยากรู้ละเอียด)</summary>
+<summary>WinUsage อ่าน login ของแต่ละ AI จากที่ไหน</summary>
 
-| AI | อ่านจาก |
+WinUsage แค่ **อ่าน** ไฟล์เหล่านี้ ไม่เคยแก้ไข
+
+| AI | อ่าน login จาก |
 | --- | --- |
 | Claude Code | `%USERPROFILE%\.claude\.credentials.json` (หรือ `%CLAUDE_CONFIG_DIR%`) |
 | Codex | `%USERPROFILE%\.codex\auth.json` (หรือ `%CODEX_HOME%`) |
-| Antigravity | Windows Credential Manager ชื่อ `gemini:antigravity` |
-| OpenCode Go | ตัวแปร `OPENCODE_GO_WORKSPACE_ID` + `OPENCODE_GO_AUTH_COOKIE` หรือไฟล์ `%APPDATA%\opencode-go\config.json` (`workspaceId`, `authCookie`) |
-| Cursor | ตัวแปร `CURSOR_SESSION_TOKEN` หรือ login ของแอป Cursor ในไฟล์ `state.vscdb` |
+| GitHub Copilot | `COPILOT_GITHUB_TOKEN` / `GH_TOKEN` / `GITHUB_TOKEN`, Copilot CLI หรือ `gh auth login` |
+| Cursor | `CURSOR_SESSION_TOKEN` หรือ login ของแอป Cursor เอง |
 | Grok Build | `%USERPROFILE%\.grok\auth.json` (หรือ `%GROK_HOME%`) |
-| GitHub Copilot | ตัวแปร `COPILOT_GITHUB_TOKEN` / `GH_TOKEN` / `GITHUB_TOKEN`, Copilot CLI หรือ `gh auth login` |
+| Antigravity | Windows Credential Manager (`gemini:antigravity`) |
+| OpenCode Go | `OPENCODE_GO_WORKSPACE_ID` + `OPENCODE_GO_AUTH_COOKIE` หรือ `%APPDATA%\opencode-go\config.json` |
 
 </details>
 
 ---
 
-## ติดตั้ง
+## 🚀 เริ่มใช้งาน
 
-### ดาวน์โหลดจาก GitHub
-
-1. ไปที่หน้า [Releases](https://github.com/nontouch-dev/winusage/releases) แล้วดาวน์โหลดไฟล์ `WinUsage-<เวอร์ชัน>.zip`
-2. แตก zip ไว้ในโฟลเดอร์ที่จะเก็บถาวร เช่น `Documents\WinUsage` (อย่าเปิดจากใน zip โดยตรง)
-3. คลิกขวา `winusage.exe` > Properties > ถ้ามีช่อง **Unblock** ให้ติ๊ก > OK
-4. ดับเบิลคลิก `winusage.exe` แถบโควตาจะขึ้นที่ฝั่งซ้ายของ taskbar
-
-> **ถ้าขึ้นหน้าจอสีน้ำเงิน "Windows protected your PC"** ให้กด **More info** > **Run anyway**
-> เพราะโปรแกรมยังไม่ได้เซ็นรับรอง
->
-> **ถ้าเครื่องเปิด Smart App Control** Windows จะบล็อกโปรแกรมนี้โดยไม่มีปุ่มให้กดผ่าน
-> อย่าปิด Smart App Control เพื่อโปรแกรมนี้ (ปิดแล้วเปิดกลับไม่ได้ถ้าไม่ล้างเครื่อง) ให้รอรุ่นที่เซ็นรับรองแล้วแทน
-
-### WinGet
-
-> แพ็กเกจ WinGet กำลังรอตรวจ ([microsoft/winget-pkgs#493323](https://github.com/microsoft/winget-pkgs/pull/493323))
-> ระหว่างนี้ให้ดาวน์โหลดจาก GitHub ตามด้านบนไปก่อน
-
-เปิด PowerShell หรือ Terminal แล้วพิมพ์
+### วิธีที่ 1: WinGet (แนะนำ)
 
 ```powershell
 winget install nontouch-dev.WinUsage
 ```
 
-จากนั้นเปิดหน้าต่าง Terminal ใหม่ (ติดตั้งครั้งแรก winget จะเพิ่ม `winusage` เข้า PATH ซึ่งหน้าต่างเดิมยังไม่เห็น)
-แล้วพิมพ์ `winusage` เพื่อเปิดโปรแกรม
+เปิดหน้าต่าง Terminal **ใหม่** แล้วพิมพ์
+
+```powershell
+winusage
+```
+
+### วิธีที่ 2: ดาวน์โหลดไฟล์ zip
+
+1. ดาวน์โหลด `WinUsage-<เวอร์ชัน>.zip` จากหน้า [Releases][release_url]
+2. แตก zip ไว้ในโฟลเดอร์ที่จะเก็บถาวร เช่น `Documents\WinUsage`
+3. คลิกขวา `winusage.exe` > **Properties** > ติ๊ก **Unblock** > **OK**
+4. ดับเบิลคลิก `winusage.exe` แถบโควตาจะขึ้นที่ฝั่งซ้ายของ taskbar ทันที 🎉
+
+> **ขึ้นหน้าจอ "Windows protected your PC"?** กด **More info** > **Run anyway** เพราะ WinUsage ยังไม่ได้เซ็นรับรอง Windows จึงยังไม่รู้จัก
+
+**เคล็ดลับ:** เปิด **Start with Windows** ในเมนูไว้ จะได้เห็นโควตาทุกครั้งที่เข้าเครื่อง
 
 ---
 
-## วิธีใช้
+## 🖱️ วิธีใช้
+
+<img src="./.github/images/hover.gif" width="100%" alt="เมาส์ชี้ที่ Claude Code, Codex และ Antigravity ทีละตัว แล้วการ์ดรายละเอียดของแต่ละตัวขึ้นเหนือ taskbar">
 
 | ทำอะไร | ได้อะไร |
 | --- | --- |
+| **ชี้เมาส์** ที่ AI บน taskbar | การ์ดบอกตัวเลขละเอียด เวลารีเซ็ต และอัปเดตล่าสุด |
 | **คลิกซ้าย** ที่ไอคอนในถาด | เปิดหน้าตั้งค่า |
-| **คลิกขวา** ที่ไอคอนในถาด หรือที่แถบบน taskbar | เมนู: ตั้งค่า, Refresh now, ความถี่ในการอัปเดต (1/5/15/60 นาที), เลือกจอ, แสดง/ซ่อน, Start with Windows, Exit |
-| **ชี้เมาส์** ที่ AI ตัวไหนบน taskbar | การ์ดแสดงเปอร์เซ็นต์ละเอียด วันเวลาที่รีเซ็ต เวลาที่เหลือ อัปเดตล่าสุดเมื่อไร หรือข้อผิดพลาดล่าสุด |
-| **ชี้เมาส์** ที่ไอคอนในถาด | สรุปตัวเลขของทุก AI หรือบอกว่าตัวไหนดึงข้อมูลไม่ได้เพราะอะไร |
+| **คลิกขวา** ที่แถบหรือไอคอนในถาด | Refresh now, ความถี่ในการอัปเดต, เลือกจอ, Start with Windows, Exit |
+| **ชี้เมาส์** ที่ไอคอนในถาด | สรุปตัวเลขของทุก AI ในกล่องเดียว |
 
-- ไอคอนของโปรแกรมจะอยู่ในถาด **^** ข้างนาฬิกา ลากออกมาวางบน taskbar ได้ จะได้เห็นตลอด
-- ถ้าอยากให้เปิดเองทุกครั้งที่เปิดเครื่อง ติ๊ก **Start with Windows** ในเมนูหรือหน้าตั้งค่า
-- ไอคอนเป็นขาวดำ และเปลี่ยนตามธีมสว่าง/มืดของ taskbar เอง
+ไอคอนของโปรแกรมจะอยู่ในถาด **^** ข้างนาฬิกา ลากออกมาวางบน taskbar ได้ จะได้เห็นตลอด
 
-### ถ้าที่บน taskbar ไม่พอ
+### ⚙️ ปรับให้เป็นแบบของคุณ
 
-ถ้าเปิด AI หลายตัว หรือ taskbar มีปุ่มเยอะ โปรแกรมจะย่อตัวเองทีละขั้น:
+หน้าตั้งค่ามีแค่ 3 หน้า เข้าใจง่าย
 
-1. เอาเวลารีเซ็ตออก
-2. ทำแถบให้สั้นลงครึ่งหนึ่ง
-3. เหลือแค่โลโก้กับแถบ
-4. ถ้ายังไม่พออีก จะซ่อนไปเลย (ไม่ทับปุ่มอื่น)
-
-ไม่ว่าย่อแค่ไหน ชี้เมาส์ที่ไอคอนในถาดก็ยังเห็นตัวเลขครบทุกตัว
+- **General:** ความถี่ในการอัปเดต, Start with Windows, ภาษาไทยหรืออังกฤษ และการแจ้งเวอร์ชันใหม่
+- **Provider:** เลือก AI ที่จะแสดง และสีของแต่ละตัว
+- **Appearance:** เลือกจอ ขนาดตัวอักษร ขนาดและแบบของไอคอน และระยะห่าง
 
 ---
 
-## หน้าตั้งค่า
+## 🔄 อัปเดตเป็นเวอร์ชันใหม่
 
-เปิดได้ด้วยการคลิกซ้ายที่ไอคอนในถาด มี 3 แท็บ:
+พอมีเวอร์ชันใหม่ WinUsage จะแจ้งเตือนหนึ่งครั้ง ในเมนูจะมี "Update to x.y.z…" และหน้าตั้งค่าจะมีแถบสีฟ้า
 
-- **General** (บันทึกทันที): ความถี่ในการอัปเดตข้อมูล (นาที), ปุ่ม Refresh, Start with Windows,
-  ภาษาของหน้าตั้งค่า (English / ไทย), เปิด/ปิดการเช็กเวอร์ชันใหม่
-- **Provider** (บันทึกทันที): เลือกว่าจะแสดง AI ตัวไหน (ต้องเปิดไว้อย่างน้อยหนึ่งตัว), สีของแต่ละตัว, ปุ่มคืนค่าสีเดิม
-- **Appearance** (กด Apply เพื่อบันทึก, Restore เพื่อคืนค่าเดิม): เลือกจอ, แสดง/ซ่อนไอคอน,
-  รูปแบบไอคอน (โลโก้เปล่าหรือแบบมีพื้น), ขนาดตัวอักษร, ขนาดไอคอน, ความโค้งมุมไอคอน, ระยะห่าง และขนาดแถบ
+- **ติดตั้งผ่าน WinGet:** กด **Update** โปรแกรมจะปิดตัวเอง อัปเดตผ่าน WinGet แล้วเปิดขึ้นมาใหม่ คลิกเดียวจบ
+- **แตก zip เอง:** กด **Update** แล้วจะเปิดหน้าดาวน์โหลดให้
 
-บรรทัดล่างสุดของหน้าตั้งค่าบอกเวอร์ชันที่ใช้อยู่ และมีลิงก์ **GitHub** กดแล้วเปิดหน้าโปรเจกต์
+ถ้าอัปเดตด้วยคำสั่งเอง (`winget upgrade` หรือแอปอย่าง UniGetUI) ให้คลิกขวาที่ไอคอนในถาด > **Exit** ก่อน WinGet จะได้แทนที่ไฟล์ได้
 
-การตั้งค่าเก็บไว้ที่ `%APPDATA%\WinUsage\settings.json`
+ไม่อยากให้แจ้งเตือน? ปิด **Check for Updates** ในหน้าตั้งค่าได้เลย
 
 ---
 
-## อัปเดตเวอร์ชัน
+## 🔒 ความเป็นส่วนตัวและความปลอดภัย
 
-- วันละครั้ง โปรแกรมจะถาม GitHub ว่ามีเวอร์ชันใหม่ไหม (ไม่ส่งข้อมูลการใช้งานหรือ login ไปด้วย)
-- ถ้ามี จะแจ้งเตือนหนึ่งครั้ง ในเมนูจะมี "Update to x.y.z…" และหน้าตั้งค่าจะมีแถบสีฟ้า
-- **ถ้าติดตั้งผ่าน WinGet** กด Update แล้วโปรแกรมจะปิดตัวเอง เปิดหน้าต่าง console ที่รัน
-  `winget upgrade` ให้ แล้วเปิดเวอร์ชันใหม่ขึ้นมาเอง ถ้าอัปเดตไม่สำเร็จ โปรแกรมจะเปิดเวอร์ชันเดิมกลับมาก่อน
-  แล้วหน้าต่างจะบอกสาเหตุและรอให้กดปุ่ม
-  - โปรแกรมจะแจ้งเวอร์ชันใหม่ก็ต่อเมื่อเวอร์ชันนั้นเข้า WinGet แล้วอย่างน้อย 6 ชั่วโมง
-    (ปกติ WinGet ช้ากว่า GitHub หลายวัน และหลังเข้าแล้ว winget ยังต้องใช้เวลาสักพักกว่าจะเห็น)
-  - กดจากแถบในหน้าตั้งค่า: ถ้ามีการแสดงผลที่ยังไม่บันทึก ต้องบันทึกหรือยกเลิกก่อน
-  - กดจากเมนู: ถ้าหน้าตั้งค่าเปิดอยู่ จะดึงหน้าตั้งค่าขึ้นมาให้กด Update ที่แถบแทน
-  - ถ้าติดตั้งแบบทั้งเครื่อง (machine scope ใน `Program Files`) กด Update จะเปิดหน้าดาวน์โหลดแทน
-    เพราะต้องใช้สิทธิ์ admin ให้ปิดโปรแกรมแล้วรัน `winget upgrade nontouch-dev.WinUsage` ใน Terminal แบบ admin
-- ถ้าอัปเดตด้วยคำสั่งเอง (`winget upgrade`, `winget upgrade --all` หรือโปรแกรมอย่าง UniGetUI)
-  ต้องคลิกขวาที่ไอคอน > **Exit** ก่อน ไม่อย่างนั้น winget จะแทนที่ไฟล์ไม่ได้
-- **ถ้าแตก zip เอง** กด Update แล้วจะเปิดหน้าดาวน์โหลดในเบราว์เซอร์ โปรแกรมไม่ดาวน์โหลดหรือติดตั้งอะไรเอง
-- ปิดการเช็กได้ที่ General > Check for Updates
-- ถ้าอัปเดตจาก 0.1.0 ผ่าน WinGet แล้ว Start with Windows ไม่ทำงาน ให้เปิดโปรแกรมเองหนึ่งครั้ง
-  โปรแกรมจะแก้ให้ชี้ไปที่ตัวใหม่
+- WinUsage **อ่าน** login ที่แอป AI แต่ละตัวเก็บไว้ในเครื่องคุณ ไม่ถามรหัสผ่าน และไม่แก้ไขไฟล์ของแอปอื่น
+- คุยกับเซิร์ฟเวอร์ทางการของ AI แต่ละเจ้าเท่านั้น เพื่อถามว่าคุณใช้ไปเท่าไร
+- **ไม่มีเซิร์ฟเวอร์ของตัวเอง** และ **ไม่เก็บสถิติใดๆ**
+- ถาม GitHub วันละครั้งว่ามีเวอร์ชันใหม่ไหม และถ้าติดตั้งผ่าน WinGet จะเช็กด้วยว่า WinGet มีเวอร์ชันนั้นแล้วหรือยัง ปิดการเช็กได้
+
+> **ควรรู้:** ถ้า login ของ Claude หมดอายุ WinUsage จะรัน `claude -p .` หนึ่งครั้งเพื่อให้ Claude Code ต่ออายุ login ซึ่งใช้โควตาเล็กน้อย
 
 ---
 
-## ความเป็นส่วนตัวและความปลอดภัย
+## ❓ คำถามที่พบบ่อย
 
-- โปรแกรม **อ่าน** login ที่แอปของ AI แต่ละตัวเก็บไว้ในเครื่องคุณ **ไม่แก้ไข** ไฟล์ login ของแอปอื่น และไม่ถามรหัสผ่าน
-- ส่งข้อมูลไปที่ **เซิร์ฟเวอร์ทางการของ AI แต่ละเจ้าเท่านั้น** ได้แก่
-  `api.anthropic.com`, `chatgpt.com`, `api.github.com`, `cli-chat-proxy.grok.com`, `opencode.ai`,
-  `api2.cursor.sh`, `cursor.com`, `cloudcode-pa.googleapis.com`, `daily-cloudcode-pa.googleapis.com`
-  และถาม GitHub วันละครั้งเรื่องเวอร์ชันใหม่ (ปิดได้) ถ้าติดตั้งผ่าน WinGet และมีเวอร์ชันใหม่ที่ยังไม่เข้า WinGet
-  จะถาม `microsoft/winget-pkgs` บน GitHub ไม่เกินชั่วโมงละครั้งจนกว่าจะเข้า
-- ไม่มีเซิร์ฟเวอร์ของตัวเอง ไม่เก็บสถิติ และไม่ส่งข้อมูลไปที่อื่น
-- **Claude:** ถ้า login หมดอายุ โปรแกรมจะสั่ง `claude -p .` หนึ่งครั้งเพื่อต่ออายุ ซึ่งใช้โควตาน้อยมาก
-- Antivirus อาจเตือน เพราะโปรแกรมยังไม่ได้เซ็นรับรอง และอ่านข้อมูล login ของแอปอื่น
-- โค้ดทั้งหมดเปิดให้อ่านได้ในที่นี้
+<details>
+<summary><b>ไม่เห็นอะไรขึ้นบน taskbar</b></summary>
 
----
+ที่บน taskbar อาจเต็ม ลองชี้เมาส์ที่ไอคอนในถาด ถ้าขึ้นว่าที่ไม่พอ ให้ปิด AI บางตัว หรือลดขนาดในหน้า **Appearance** และ taskbar ต้องอยู่ด้านล่างหรือด้านบนของจอ
+</details>
 
-## ตรวจว่าดึงข้อมูลได้ไหม
+<details>
+<summary><b>AI บางตัวขึ้นว่า "Not signed in"</b></summary>
 
-ใน zip มีไฟล์ `check.cmd` ดับเบิลคลิกแล้วจะขึ้นหนึ่งบรรทัดต่อ AI หนึ่งตัว เช่น
+ต้อง login แอปของ AI ตัวนั้นในเครื่องนี้ก่อน (ดู [รองรับ AI ตัวไหนบ้าง](#-รองรับ-ai-ตัวไหนบ้าง)) ถ้าเป็น Antigravity ให้เปิดแอปสักครั้ง แล้วกด **Refresh now**
+</details>
 
-```
-Claude Code: 5h 53% (resets in 3h 35m), 7d 25% (resets in 2d 8h)
-Codex: Not signed in to Codex (NoCredentials)
-```
+<details>
+<summary><b>อยากเช็กก่อนว่าทุกตัวดึงข้อมูลได้ไหม</b></summary>
 
-- บรรทัดที่มีตัวเลข % = ดึงข้อมูลได้
-- "Not signed in" = เครื่องนี้ยังไม่ได้ login แอปของ AI ตัวนั้น (ปกติ ถ้าไม่ได้ใช้ตัวนั้น)
-- หน้าจอนี้มีแค่เปอร์เซ็นต์ ไม่มี token หรือรหัสผ่าน แคปส่งให้คนอื่นช่วยดูได้
+ดับเบิลคลิก `check.cmd` ในโฟลเดอร์ zip จะขึ้นหนึ่งบรรทัดต่อ AI หนึ่งตัว แคปหน้าจอไปถามคนอื่นได้อย่างปลอดภัย
+</details>
 
----
+<details>
+<summary><b>ใช้กับ Windows 10 ได้ไหม</b></summary>
 
-## คำถามที่พบบ่อย
+ออกแบบให้ใช้ได้ แต่ตอนนี้ทดสอบบน Windows 11 เท่านั้น ถ้าลองบน Windows 10 แล้ว [บอกเราได้เลย](https://github.com/nontouch-dev/winusage/issues)
+</details>
 
-**แถบไม่ขึ้นบน taskbar**
-ที่บน taskbar อาจไม่พอ ลองชี้เมาส์ที่ไอคอนในถาด ถ้าขึ้นว่าที่ไม่พอ ให้ปิด AI บางตัวหรือลดขนาดในแท็บ Appearance
-และ taskbar ต้องอยู่ด้านล่างหรือด้านบนของจอ
+<details>
+<summary><b>Antivirus หรือ Smart App Control บล็อกโปรแกรม</b></summary>
 
-**ขึ้นว่า "Not signed in"**
-ต้อง login แอปของ AI ตัวนั้นในเครื่องก่อน ดูตาราง [รองรับ AI ตัวไหนบ้าง](#รองรับ-ai-ตัวไหนบ้าง)
-
-**Antigravity ขึ้นว่า login หมดอายุ**
-เปิดแอป Antigravity สักครั้ง แล้วกด Refresh now
-
-**ใช้กับ Windows 10 ได้ไหม**
-ออกแบบให้ใช้ได้ แต่ตอนนี้ทดสอบบน Windows 11 เท่านั้น
-
-**เคยใช้รุ่นที่ชื่อ OpenUsage มาก่อน**
-คลิกขวาที่ไอคอนตัวเก่า > Exit ก่อน แล้วค่อยเปิด `winusage.exe`
-การตั้งค่าและ Start with Windows จะย้ายมาเอง จากนั้นลบ `openusage.exe` และโฟลเดอร์ `%APPDATA%\OpenUsage` ทิ้งได้
+WinUsage ยังไม่ได้เซ็นรับรอง โปรแกรมด้านความปลอดภัยบางตัวจึงระวังไว้ก่อน ถ้าเครื่องเปิด Smart App Control ไว้ Windows จะบล็อกโดยไม่มีปุ่มให้กดผ่าน อย่าปิด Smart App Control เพื่อโปรแกรมนี้ เพราะปิดแล้วเปิดกลับไม่ได้ถ้าไม่ล้างเครื่อง ตอนนี้มีแผนจะเซ็นรับรองโปรแกรมแล้ว
+</details>
 
 ---
 
-## เลิกใช้
+## 🧹 ถอนการติดตั้ง
 
-**ติดตั้งผ่าน WinGet:** พิมพ์ทีละคำสั่ง
+**ติดตั้งผ่าน WinGet:** พิมพ์ **ทีละคำสั่ง** รอให้คำสั่งแรกขึ้นว่า "Removed …" หรือ "Nothing to remove." ก่อน แล้วค่อยพิมพ์คำสั่งที่สอง
 
 ```powershell
 winusage --cleanup
 ```
 
-รอจนขึ้นข้อความ "Removed …" หรือ "Nothing to remove." ก่อน (Terminal ไม่รอโปรแกรมนี้ ข้อความอาจขึ้นหลังบรรทัดพิมพ์คำสั่งถัดไป)
-แล้วค่อยพิมพ์
-
 ```powershell
 winget uninstall nontouch-dev.WinUsage
 ```
 
-`--cleanup` จะปิดโปรแกรม ลบ Start with Windows และโฟลเดอร์ `%APPDATA%\WinUsage` (การตั้งค่า)
-แล้วบอกว่าลบอะไรไปบ้าง ไม่แตะ login ของแอปอื่น ถ้าหน้าตั้งค่ามีการแก้ที่ยังไม่บันทึก ให้ปิดหน้าตั้งค่าก่อน
+**แตก zip เอง:** เปิด PowerShell ในโฟลเดอร์นั้นแล้วรัน `.\winusage.exe --cleanup` จากนั้นลบโฟลเดอร์ทิ้ง
 
-**แตก zip เอง:**
-
-1. เปิด PowerShell ในโฟลเดอร์นั้นแล้วรัน `.\winusage.exe --cleanup` (หรือคลิกขวาที่ไอคอน > เอาติ๊ก **Start with Windows** ออก > **Exit**
-   แล้วลบโฟลเดอร์ `%APPDATA%\WinUsage` เอง)
-2. ลบโฟลเดอร์ที่แตก zip ไว้
+`--cleanup` จะปิด WinUsage แล้วลบการตั้งค่าและ Start with Windows ของโปรแกรม โดยไม่แตะ login ของแอป AI ใดๆ
 
 ---
 
-## สำหรับนักพัฒนา
+## 🛠️ สำหรับนักพัฒนา
 
-ต้องมี [Rust](https://www.rust-lang.org/) (edition 2024) บน Windows
+ต้องมี [Rust](https://www.rust-lang.org/) บน Windows
 
 ```powershell
-cargo build --release          # ได้ target\release\winusage.exe
-cargo test                     # รันเทสต์
+cargo build --release      # target\release\winusage.exe
+cargo test
 ```
 
-**ทำ zip สำหรับแจก:** ดับเบิลคลิก `package.cmd` ในโฟลเดอร์หลักของโปรเจกต์
-(ไฟล์นี้เรียก `scripts\package.ps1` ให้ และไม่ได้เปลี่ยนการตั้งค่าความปลอดภัยของ Windows)
+ดับเบิลคลิก `package.cmd` เพื่อทำไฟล์ zip สำหรับแจก ไฟล์จะอยู่ใน `dist\`
 
-`scripts\package.ps1` จะ build โดยลบ path ของเครื่องที่ build ออกจาก exe (ไม่งั้นจะเห็นชื่อผู้ใช้ Windows)
-ไม่ยอมทำ zip ถ้ายังเจอชื่อผู้ใช้ใน exe แล้วได้ `dist\WinUsage-<เวอร์ชัน>.zip` ที่มี exe, `check.cmd`,
-คู่มือภาษาไทย, `LICENSE.txt` และ `THIRD_PARTY.md` อยู่ชั้นบนสุดของ zip (ไม่มีโฟลเดอร์เวอร์ชัน)
-เพื่อให้ path ที่ WinGet ติดตั้งเหมือนเดิมทุกเวอร์ชัน
-
-### คำสั่งสำหรับทดสอบ
+<details>
+<summary>คำสั่งเพิ่มเติม</summary>
 
 | คำสั่ง | ทำอะไร |
 | --- | --- |
 | `--version` | แสดงเวอร์ชัน |
-| `--cleanup` | ปิดโปรแกรม ลบ Start with Windows และ `%APPDATA%\WinUsage` |
-| `--once [provider…\|all] [--report <file>]` | ดึงข้อมูลครั้งเดียวแล้วพิมพ์ออกมา `--report` เขียนลงไฟล์แทน |
 | `--settings` | เปิดหน้าตั้งค่า |
-| `--render-png <file> …` | วาดตัวอย่างแถบหรือการ์ดลงไฟล์ PNG |
-| `--dump-taskbars` | แสดงข้อมูล taskbar, จอ และปุ่มที่วัดได้ |
-| `--check-update [owner/repo]` | ถาม GitHub ว่ามีเวอร์ชันใหม่ไหม |
+| `--cleanup` | ปิด WinUsage แล้วลบการตั้งค่าและ Start with Windows |
+| `--once [tool…\|all]` | ดึงข้อมูลครั้งเดียวแล้วพิมพ์ออกมา |
+| `--render-png <file> [--all] [--light] [--card <tool>]` | วาดตัวอย่างแถบหรือการ์ดลงไฟล์ PNG |
+| `--check-update` | ถาม GitHub ว่ามีเวอร์ชันใหม่ไหม |
 
-รายละเอียดเพิ่มเติมดูใน [README ภาษาอังกฤษ](README.md) และ [docs/](docs/)
+</details>
 
-### ปล่อยเวอร์ชันใหม่
-
-1. แก้ `version` ใน `Cargo.toml` แล้ว commit และ push
-2. ดับเบิลคลิก `package.cmd` จะได้ `dist\WinUsage-<เวอร์ชัน>.zip`
-3. ที่หน้า [Releases](https://github.com/nontouch-dev/winusage/releases/new) สร้าง tag `v<เวอร์ชัน>` แนบ zip
-   แล้วกด Publish (อย่าติ๊ก pre-release)
-4. ห้ามเปลี่ยนไฟล์ zip หลังปล่อยแล้ว ถ้าต้องแก้ ให้ออกเวอร์ชันใหม่
+เบื้องหลังการทำงาน: [docs/design.md](docs/design.md)
+ภาพเคลื่อนไหวใน README นี้อัดจาก HTML ด้วย `node .github/demo/record.mjs` (ใช้ Edge หรือ Chrome ไม่ต้องติดตั้งอะไรเพิ่ม)
 
 ---
 
-## เครดิต
+## 🙏 เครดิต
 
-การดึงข้อมูลการใช้งานและเทคนิคการฝังหน้าต่างเข้า taskbar ดัดแปลงมาจาก
-[Claude Code Usage Monitor](https://github.com/CodeZeno/Claude-Code-Usage-Monitor) (MIT)
-ดูรายละเอียดใน [THIRD_PARTY.md](THIRD_PARTY.md)
+การดึงข้อมูลการใช้งานและวิธีฝังตัวใน taskbar ดัดแปลงมาจาก [Claude Code Usage Monitor](https://github.com/CodeZeno/Claude-Code-Usage-Monitor) (MIT) ส่วนโค้ด open source อื่นๆ ดูได้ที่ [THIRD_PARTY.md](THIRD_PARTY.md)
 
-ชื่อและโลโก้ของ AI แต่ละตัวเป็นเครื่องหมายการค้าของเจ้าของ ใช้เพื่อบอกว่าเป็นโควตาของบริการไหนเท่านั้น
-โปรเจกต์นี้ไม่ได้เกี่ยวข้องหรือได้รับการรับรองจากบริษัทเหล่านั้น
+ชื่อและโลโก้ของ AI แต่ละตัวเป็นของเจ้าของ ใช้เพื่อบอกว่าแถบไหนเป็นของบริการไหนเท่านั้น WinUsage ไม่ได้เกี่ยวข้องหรือได้รับการรับรองจากบริษัทเหล่านั้น
 
-## สัญญาอนุญาต
+## 📄 สัญญาอนุญาต
 
-[MIT](LICENSE) ใช้ แก้ไข และแจกต่อได้ฟรี โดยต้องคงข้อความลิขสิทธิ์ไว้
+[MIT](LICENSE)
+
+<div align="center">
+
+**ถ้า WinUsage ช่วยให้คุณไม่โดนโควตาหมดแบบไม่ทันตั้งตัว ฝากกด ⭐ บน GitHub ให้ด้วยนะ!**
+
+</div>
+
+[repo_url]:       https://github.com/nontouch-dev/winusage
+[release_url]:    https://github.com/nontouch-dev/winusage/releases/latest
+[release_image]:  https://img.shields.io/github/v/release/nontouch-dev/winusage?style=for-the-badge&label=Version&color=007fff
+[winget_url]:     https://github.com/microsoft/winget-pkgs/tree/master/manifests/n/nontouch-dev/WinUsage
+[winget_image]:   https://img.shields.io/winget/v/nontouch-dev.WinUsage?style=for-the-badge&label=WinGet&color=0078d4
+[os_image]:       https://img.shields.io/badge/OS-Windows_11-brightgreen?style=for-the-badge
+[cpu_image]:      https://img.shields.io/badge/CPU-x64-yellow?style=for-the-badge
+[language_image]: https://img.shields.io/badge/language-Rust-important?style=for-the-badge
+[license_url]:    https://github.com/nontouch-dev/winusage/blob/main/LICENSE
+[license_image]:  https://img.shields.io/badge/license-MIT-red?style=for-the-badge
