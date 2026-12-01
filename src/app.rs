@@ -42,7 +42,7 @@ use crate::taskbar::{self, Taskbar};
 use crate::time::{format_duration_long, seconds_until};
 use crate::tray::{self, MenuItem, Tray};
 use crate::usage::{FetchError, LimitWindow, Usage};
-use crate::{system, update};
+use crate::{system, update, winget};
 
 const WM_APP_USAGE: u32 = WM_APP + 1;
 const WM_APP_TRAY: u32 = WM_APP + 2;
@@ -649,7 +649,10 @@ impl App {
                 checked: current.as_ref().is_some_and(|c| c.hwnd == b.hwnd),
             })
             .collect();
-        let mut items = Vec::new();
+        let mut items = vec![
+            MenuItem::Label { text: format!("WinUsage {}", update::CURRENT) },
+            MenuItem::Separator,
+        ];
         if let Some(release) = &self.update {
             items.push(MenuItem::Item { id: ID_UPDATE, text: format!("Update to {}\u{2026}", release.version), checked: false });
             items.push(MenuItem::Separator);
@@ -696,9 +699,11 @@ impl App {
 
     fn apply_command(&mut self, id: usize, bars: &[Taskbar]) {
         match id {
+            // An open settings window may hold unsaved changes and would keep
+            // the exe busy: bring it up instead, its banner updates from there.
             ID_UPDATE => {
-                if let Some(release) = &self.update {
-                    system::open_url(&release.url);
+                if !ipc::focus_settings_window() {
+                    self.update_now();
                 }
             }
             ID_SETTINGS => ipc::open_settings(),
@@ -720,6 +725,19 @@ impl App {
                 self.reconcile();
             }
             _ => {}
+        }
+    }
+
+    /// Update to the offered release. A WinGet install starts the winget
+    /// helper and exits (the helper starts WinUsage again); otherwise, or
+    /// when the helper cannot start, open the release page.
+    fn update_now(&mut self) {
+        if let Some(exe) = winget::installed_exe()
+            && winget::start_upgrade(&exe)
+        {
+            self.exit();
+        } else if let Some(release) = &self.update {
+            system::open_url(&release.url);
         }
     }
 
@@ -805,6 +823,12 @@ unsafe extern "system" fn controller_proc(hwnd: HWND, msg: u32, wparam: WPARAM, 
             }
             Some(Notice::RefreshNow) => {
                 with_app(|app| app.send_all(|| Command::RefreshNow));
+            }
+            Some(Notice::StartUpdate) => {
+                with_app(App::update_now);
+            }
+            Some(Notice::Exit) => {
+                with_app(App::exit);
             }
             None => {}
         }

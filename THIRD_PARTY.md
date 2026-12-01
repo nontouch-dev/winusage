@@ -47,6 +47,9 @@ can be produced with `cargo about generate`.
 | Crate | Version | License |
 | --- | --- | --- |
 | [accesskit](https://github.com/AccessKit/accesskit) | 0.25.2 | MIT OR Apache-2.0 |
+| [accesskit_consumer](https://github.com/AccessKit/accesskit) | 0.39.2 | MIT OR Apache-2.0 |
+| [accesskit_windows](https://github.com/AccessKit/accesskit) | 0.35.2 | MIT OR Apache-2.0 |
+| [accesskit_winit](https://github.com/AccessKit/accesskit) | 0.34.2 | Apache-2.0 |
 | [adler2](https://github.com/oyvindln/adler2) | 2.0.1 | 0BSD OR MIT OR Apache-2.0 |
 | [ahash](https://github.com/tkaitchuck/ahash) | 0.8.15 | MIT OR Apache-2.0 |
 | [arrayvec](https://github.com/bluss/arrayvec) | 0.7.9 | MIT OR Apache-2.0 |

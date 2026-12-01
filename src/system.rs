@@ -1,5 +1,7 @@
 //! Registry-backed bits: "Start with Windows" and the taskbar colour mode.
 
+use std::path::{Path, PathBuf};
+
 use windows::Win32::Foundation::ERROR_SUCCESS;
 use windows::Win32::System::Registry::{
     HKEY, HKEY_CURRENT_USER, KEY_READ, KEY_SET_VALUE, REG_SZ, REG_VALUE_TYPE, RRF_RT_REG_DWORD,
@@ -128,10 +130,20 @@ pub fn round_window_corners(hwnd: windows::Win32::Foundation::HWND, [r, g, b]: [
     }
 }
 
-/// Replace pre-rename "Start with Windows" entries with the WinUsage one, so
-/// an old build does not start next to this one at sign-in.
+/// A pre-rename Run value is taken over only when the exe it starts is gone
+/// (an old build that was deleted). One whose exe exists may belong to
+/// another app: openusage.ai's own OpenUsage uses the same name.
+pub fn should_migrate_legacy(value: Option<&str>, exists: impl Fn(&Path) -> bool) -> bool {
+    needs_repair(value, exists)
+}
+
+/// Replace dangling pre-rename "Start with Windows" entries with the WinUsage
+/// one, so the user's choice carries over to this build.
 pub fn migrate_legacy_startup() {
-    let found: Vec<PCWSTR> = LEGACY_RUN_VALUES.into_iter().filter(|&name| read_run_value(name).is_some()).collect();
+    let found: Vec<PCWSTR> = LEGACY_RUN_VALUES
+        .into_iter()
+        .filter(|&name| should_migrate_legacy(read_run_value(name).as_deref(), Path::exists))
+        .collect();
     if found.is_empty() {
         return;
     }
@@ -146,4 +158,72 @@ pub fn migrate_legacy_startup() {
         }
     }
     set_start_with_windows(true);
+}
+
+/// Delete WinUsage's "Start with Windows" entry. Pre-rename names are left
+/// alone: "OpenUsage" may belong to openusage.ai's app. True when removed.
+pub fn remove_startup_entry() -> bool {
+    if read_run_value(RUN_VALUE).is_none() {
+        return false;
+    }
+    // SAFETY: the opened key is closed before returning.
+    unsafe {
+        let mut key = HKEY::default();
+        if RegOpenKeyExW(HKEY_CURRENT_USER, RUN_KEY, None, KEY_SET_VALUE, &mut key) != ERROR_SUCCESS {
+            return false;
+        }
+        let removed = RegDeleteValueW(key, RUN_VALUE) == ERROR_SUCCESS;
+        let _ = RegCloseKey(key);
+        removed
+    }
+}
+
+/// The exe a Run value starts: the quoted path, or the whole value when it is
+/// not quoted.
+pub fn run_value_exe(value: &str) -> Option<PathBuf> {
+    let value = value.trim();
+    let path = match value.strip_prefix('"') {
+        Some(rest) => rest.split('"').next().unwrap_or(rest),
+        None => value,
+    };
+    (!path.is_empty()).then(|| PathBuf::from(path))
+}
+
+/// True when the Run value exists but its exe is gone (a WinGet upgrade
+/// from 0.1.0 removes the versioned folder the value points into). A value
+/// that starts another existing copy is left alone.
+pub fn needs_repair(value: Option<&str>, exists: impl Fn(&Path) -> bool) -> bool {
+    value.and_then(run_value_exe).is_some_and(|exe| !exists(&exe))
+}
+
+/// Point a dangling "Start with Windows" entry at this exe.
+pub fn repair_startup() {
+    if needs_repair(read_run_value(RUN_VALUE).as_deref(), Path::exists) {
+        set_start_with_windows(true);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn leaves_another_apps_openusage_entry_alone() {
+        // openusage.ai's own app may use the Run value name "OpenUsage".
+        let value = Some(r#""C:\Users\a\AppData\Local\Programs\OpenUsage\OpenUsage.exe""#);
+        assert!(!should_migrate_legacy(value, |_| true));
+        assert!(should_migrate_legacy(value, |_| false));
+        assert!(!should_migrate_legacy(None, |_| false));
+    }
+
+    #[test]
+    fn repairs_only_a_dangling_entry() {
+        let gone = |_: &Path| false;
+        let there = |_: &Path| true;
+        assert!(needs_repair(Some(r#""C:\WinGet\WinUsage-0.1.0\winusage.exe""#), gone));
+        assert!(!needs_repair(Some(r#""C:\Tools\winusage.exe""#), there));
+        assert!(!needs_repair(None, gone));
+        assert!(!needs_repair(Some("  "), gone));
+        assert_eq!(run_value_exe(r"C:\Tools\winusage.exe").unwrap(), PathBuf::from(r"C:\Tools\winusage.exe"));
+    }
 }

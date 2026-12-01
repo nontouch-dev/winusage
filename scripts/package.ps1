@@ -65,9 +65,13 @@ Write-Crlf 'LICENSE' 'LICENSE.txt' $false
 Write-Crlf 'THIRD_PARTY.md' 'THIRD_PARTY.md' $false
 
 # Windows' own tar writes a standard zip (forward slashes, UTF-8 names).
+# Files sit at the zip root, with no WinUsage-<version> folder, so the path
+# WinGet installs to stays the same from one version to the next (Start
+# with Windows keeps pointing at it). Explorer's "Extract All" still makes a
+# folder named after the zip.
 $zip = Join-Path $dist "$name.zip"
 if (Test-Path $zip) { Remove-Item $zip -Force }
-& "$env:SystemRoot\System32\tar.exe" -a -c -f $zip -C $dist $name
+& "$env:SystemRoot\System32\tar.exe" -a -c -f $zip -C $stage @(Get-ChildItem $stage -Name)
 if ($LASTEXITCODE -ne 0) { throw 'zip failed' }
 
 $hash = (Get-FileHash $zip -Algorithm SHA256).Hash

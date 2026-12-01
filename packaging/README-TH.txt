@@ -67,6 +67,8 @@ WinUsage {version} - แสดงโควตาการใช้งาน AI �
    - โปรแกรมจะถาม GitHub วันละครั้งว่ามีเวอร์ชันใหม่ไหม
      (ไม่ส่งข้อมูลการใช้งานหรือ login ไปด้วย) ปิดได้ที่ Settings > Check for Updates
      ถ้ามีเวอร์ชันใหม่จะแจ้งเตือนหนึ่งครั้ง และกด Update แล้วจะเปิดหน้าดาวน์โหลดในเบราว์เซอร์
+     (ถ้าติดตั้งผ่าน WinGet จะถาม microsoft/winget-pkgs บน GitHub ไม่เกินชั่วโมงละครั้งด้วย
+     จนกว่าเวอร์ชันใหม่จะเข้า WinGet และกด Update จะรัน winget upgrade ให้)
    - Antivirus อาจเตือน เพราะโปรแกรมไม่ได้เซ็นและอ่านข้อมูล login ของแอปอื่น
    - การตั้งค่าเก็บที่ %APPDATA%\WinUsage
 
@@ -83,11 +85,15 @@ WinUsage {version} - แสดงโควตาการใช้งาน AI �
    เมื่อมีเวอร์ชันใหม่ โปรแกรมจะแจ้งเตือน กด Update แล้วดาวน์โหลด zip ใหม่
    คลิกขวาที่ไอคอน > Exit แล้วเอา winusage.exe ตัวใหม่วางทับตัวเดิมในโฟลเดอร์นี้
    การตั้งค่าและ Start with Windows ยังอยู่ครบ
+   (ถ้าติดตั้งผ่าน WinGet กด Update แล้วโปรแกรมจะรัน winget upgrade ให้เอง)
 
 
 8) เลิกใช้
-   คลิกขวาที่ไอคอน > เอาติ๊ก Start with Windows ออก (ถ้าเคยติ๊ก) > Exit
-   แล้วลบโฟลเดอร์นี้ และโฟลเดอร์ %APPDATA%\WinUsage
+   เปิด PowerShell ในโฟลเดอร์นี้แล้วพิมพ์ .\winusage.exe --cleanup
+   (ปิดโปรแกรม ลบ Start with Windows และโฟลเดอร์ %APPDATA%\WinUsage ให้)
+   รอจนขึ้น "Removed ..." หรือ "Nothing to remove." แล้วค่อยลบโฟลเดอร์นี้
+   ถ้าติดตั้งผ่าน WinGet ให้พิมพ์ winusage --cleanup รอข้อความเดียวกัน
+   แล้วค่อยพิมพ์ winget uninstall nontouch-dev.WinUsage
 
 
 9) แจ้งปัญหาหรือเสนอไอเดีย

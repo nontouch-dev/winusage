@@ -29,7 +29,7 @@ build ใหม่ย้าย settings และ Start with Windows จาก�
 
 ### 3. ~~ไฟล์สัญญาอนุญาต~~ (แก้แล้ว 2026-11-30)
 - มี `LICENSE` (MIT, nontouch-dev) แล้ว WinGet manifest ใส่ `License: MIT`
-- `THIRD_PARTY.md` มีรายชื่อ crate ทั้ง 162 ตัวที่อยู่ใน exe พร้อมสัญญาอนุญาต (ทั้งหมดเป็นแบบ permissive)
+- `THIRD_PARTY.md` มีรายชื่อ crate ทั้ง 165 ตัวที่อยู่ใน exe พร้อมสัญญาอนุญาต (ทั้งหมดเป็นแบบ permissive)
   และ `package.ps1` ใส่ `LICENSE.txt` กับ `THIRD_PARTY.md` ลงใน zip ด้วย
 - ก่อนปล่อยจริง ควรใส่ข้อความสัญญาอนุญาตฉบับเต็มของแต่ละ crate ด้วย (`cargo about generate`)
 
@@ -72,8 +72,9 @@ MSIX ถูกกว่าและง่ายกว่าเพราะไม
   ควรบอกผู้ใช้ไว้ หรือทำเป็นตัวเลือก
 
 ### ควรทำ
-- **Accessibility:** ตอนนี้ปิด feature `accesskit` ของ eframe ไว้ ทำให้ screen reader อ่านหน้าตั้งค่าไม่ได้
-  เปิดด้วย `features = ["glow", "accesskit"]`
+- **Accessibility:** เปิด feature `accesskit` ของ eframe แล้วใน 0.1.1 ปุ่มที่วาดเอง (`flat_button`, `toggle_pair`,
+  ปุ่ม Update ในแถบ, ย่อ/ปิด, ลิงก์ GitHub) มีชื่อและสถานะ (On/Off) ให้ screen reader แล้ว มี test เช็กผ่าน accesskit
+  แต่ยังไม่ได้ลองกับ screen reader จริง (Narrator/NVDA)
 - รันชุดตรวจ Windows App Certification Kit (WACK) กับ package
 - เตรียม listing: คำอธิบาย (EN/TH), screenshot, privacy policy URL, support URL/อีเมล,
   แบบสอบถามจัดเรตอายุ (IARC), หมวด Developer tools หรือ Productivity
@@ -94,7 +95,9 @@ MSIX ถูกกว่าและง่ายกว่าเพราะไม
   จับผิดพลาดตอน winget-pkgs ตรวจ แนะนำให้เซ็นถ้าทำได้ (Azure Artifact Signing รับบุคคลเฉพาะในสหรัฐฯ
   และแคนาดา ณ 2026-11 คนไทยต้องซื้อ certificate จาก CA เอง)
 - **ตอนถอนแอป** winget จะลบ exe แต่ไม่ลบ `%APPDATA%\WinUsage` และ Run key
-  ควรเพิ่มคำสั่ง `--cleanup` ที่ลบ Start with Windows entry และบอกวิธีไว้ใน README
+  (แก้แล้วใน 0.1.1: `winusage --cleanup` ลบทั้งสองอย่าง และมีวิธีเขียนไว้ใน README)
+- **zip ตั้งแต่ 0.1.1 ไม่มีโฟลเดอร์เวอร์ชัน** manifest ของ 0.1.1 ขึ้นไปต้องใช้
+  `RelativeFilePath: winusage.exe` (0.1.0 ใช้ `WinUsage-0.1.0\winusage.exe`)
 - หน้าตั้งค่าเปิดด้วย `current_exe() --settings` ใช้ได้กับ alias ของ portable ตามปกติ
 
 ---
@@ -109,6 +112,12 @@ MSIX ถูกกว่าและง่ายกว่าเพราะไม
   `api2.cursor.sh`, `cursor.com`, `cloudcode-pa.googleapis.com`, `daily-cloudcode-pa.googleapis.com`
   และ `api.github.com/repos/<owner>/<repo>/releases/latest` วันละครั้งสำหรับเช็กเวอร์ชันใหม่
   (เฉพาะเมื่อตั้ง `repository` ใน `Cargo.toml` และผู้ใช้ไม่ได้ปิด Check for Updates)
+  และสำหรับเครื่องที่ติดตั้งผ่าน WinGet:
+  `api.github.com/repos/microsoft/winget-pkgs/contents/manifests/n/nontouch-dev/WinUsage/<version>`
+  ไม่เกินชั่วโมงละครั้ง เฉพาะช่วงที่มี release ใหม่แต่ยังไม่เข้า winget-pkgs
+- **ปุ่ม Update ของเครื่องที่ติดตั้งผ่าน WinGet (0.1.1)** รัน `winget upgrade` ในหน้าต่าง console
+  หลังผู้ใช้กดเอง ต้องแจ้งเรื่องนี้ใน PR ของ winget-pkgs ด้วย เพราะ PR ของ 0.1.0 เขียนไว้ว่า
+  "never downloads or runs anything itself"
 - **ตัวเช็กอัปเดตกับ Store:** ถ้าส่งเป็น MSIX, Store จะอัปเดตแอปให้เอง ควรซ่อน banner และเมนู
   "Update to…" เมื่อรันเป็น packaged app (`GetCurrentPackageFullName`) ส่วน EXE/MSI ใน Store
   และ WinGet ใช้ตัวเช็กนี้ได้ตามเดิม
@@ -117,7 +126,7 @@ MSIX ถูกกว่าและง่ายกว่าเพราะไม
 
 ## ลำดับที่แนะนำ
 1. ~~เลือกชื่อใหม่ (ข้อ 1)~~ เปลี่ยนเป็น WinUsage แล้ว
-2. ~~`LICENSE`, third-party notices~~ (แก้แล้ว), เปิด `accesskit`
+2. ~~`LICENSE`, third-party notices~~ (แก้แล้ว), ~~เปิด `accesskit`~~ (0.1.1)
 3. เขียน privacy policy และหน้า support
 4. ปล่อยบน GitHub Releases + WinGet ก่อน
 5. ทำ MSIX (StartupTask, `runFullTrust`) แล้วส่ง Store

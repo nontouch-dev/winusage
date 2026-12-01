@@ -15,7 +15,24 @@ for each enabled provider, a logo and one or two bars with percentage and time u
   If even that does not fit it hides and the tooltip says there is not enough room.
 - Reads each provider's own sign-in and asks its official usage endpoint. It never writes
   another app's credentials, has no server of its own and sends no telemetry. The only other
-  request is the optional daily update check against GitHub Releases (see "Updates").
+  requests are the optional daily update check against GitHub Releases and, for WinGet
+  installs while a new release waits to reach WinGet, an hourly look at `microsoft/winget-pkgs`
+  on GitHub (see "Updates").
+
+## Install with WinGet
+
+> The WinGet package is in review
+> ([microsoft/winget-pkgs#493323](https://github.com/microsoft/winget-pkgs/pull/493323)).
+> Until it is merged, use the zip from Releases.
+
+```powershell
+winget install nontouch-dev.WinUsage
+```
+
+Then open a new terminal (the first install adds `winusage` to PATH) and run `winusage`.
+Without WinGet, download `WinUsage-<version>.zip` from
+[Releases](https://github.com/nontouch-dev/winusage/releases), extract it to a folder you keep
+and run `winusage.exe`.
 
 ## Providers
 
@@ -47,7 +64,9 @@ To build the release zip, double-click `package.cmd` (it runs
 It builds with the build machine's paths removed (they would show your Windows user name),
 refuses to package if the user name is still in the exe, and writes `dist\WinUsage-<version>.zip`
 with the exe, `check.cmd` (double-click: one line per provider, safe to screenshot) and a Thai
-guide (`packaging\README-TH.txt`).
+guide (`packaging\README-TH.txt`). The files sit at the zip root (no version folder), so the
+path WinGet installs to, and the Start with Windows entry pointing at it, stay the same from
+one version to the next.
 
 ## Controls
 
@@ -75,13 +94,57 @@ When `Cargo.toml` names a `repository` on GitHub, the widget asks
 `api.github.com/repos/<owner>/<repo>/releases/latest` once a day (the answer is kept in
 `%APPDATA%\WinUsage\update.json`). If that release's tag (`v0.2.0` or `0.2.0`) is newer than
 the running build, it shows a notification once, adds "Update to 0.2.0…" to the menu, and the
-settings window shows a banner. Update opens the release page; nothing is downloaded or
-installed by the app. "Check for Updates" in General turns it off. Without a `repository` the
-build never checks and the option is hidden.
+settings window shows a banner. "Check for Updates" in General turns it off. Without a
+`repository` the build never checks and the option is hidden.
+
+What Update does depends on how WinUsage was installed:
+
+- **WinGet, per user** (the exe is under
+  `%LOCALAPPDATA%\Microsoft\WinGet\Packages\nontouch-dev.WinUsage_*`): a new version is offered
+  only once its manifest has been in `microsoft/winget-pkgs` for 6 hours. A GitHub release
+  comes days before the WinGet pull request for it is merged, and the winget source is
+  republished some time after the merge. While a release waits, the widget asks
+  `api.github.com/repos/microsoft/winget-pkgs/contents/manifests/n/nontouch-dev/WinUsage/<version>`
+  at most once an hour. Update opens a console window that runs
+  `winget upgrade --id nontouch-dev.WinUsage --exact --source winget` once WinUsage has
+  exited, then starts WinUsage again. If winget fails, WinUsage starts again with the current
+  version and the window says why and waits for a key. From the settings banner, Update first
+  needs unsaved appearance changes saved or discarded, then closes Settings. From the tray
+  menu, an open Settings window is brought to the front instead, so its banner does it.
+- **WinGet, machine scope** (`%ProgramFiles%\WinGet\Packages`): replacing it needs an
+  administrator, so Update opens the release page. Run
+  `winget upgrade nontouch-dev.WinUsage` in an administrator terminal after exiting WinUsage.
+- **Zip**: Update opens the release page; the app downloads and installs nothing itself.
+
+Upgrading from the command line (`winget upgrade`, `winget upgrade --all`, or a front end
+such as UniGetUI) cannot replace the exe while WinUsage runs: right-click its icon > Exit first.
+
+At start, a Start with Windows entry whose exe no longer exists (an upgrade from 0.1.0
+removed its versioned folder) is pointed at the running exe.
 
 To publish a version: raise `version` in `Cargo.toml`, run `package.cmd`, push a
 `v<version>` tag and create a GitHub Release with the zip attached. Drafts and pre-releases
 are not offered.
+
+## Uninstall
+
+Run these one at a time. WinUsage is a windowed program, so the terminal does not wait for
+it: after the first command, wait until it prints "Removed …" or "Nothing to remove." before
+running the second.
+
+```powershell
+winusage --cleanup
+```
+
+```powershell
+winget uninstall nontouch-dev.WinUsage
+```
+
+`--cleanup` closes a running WinUsage and removes what uninstalling leaves behind: the Start
+with Windows entry and `%APPDATA%\WinUsage` (settings and update state). It prints what it
+removed and never touches other apps' sign-ins. If the settings window has unsaved changes,
+close it first. For a zip install, run `.\winusage.exe --cleanup` in its folder, then delete
+the folder.
 
 ## Settings window
 
@@ -120,11 +183,16 @@ so no SVG code ships in the executable.
 
 | Flag | Does |
 | --- | --- |
+| `--version` | Print `WinUsage <version>`. |
+| `--cleanup` | Close WinUsage and remove its Start with Windows entry and `%APPDATA%\WinUsage` (see "Uninstall"). |
 | `--once [provider…\|all] [--report <file>]` | Fetch usage once and print it (default: enabled providers). `--report` writes the lines to a file instead (cmd.exe cannot redirect a GUI program's output). |
 | `--settings` | Open the settings window. |
 | `--render-png <file> [--scale 2] [--light] [--tile] [--all] [--compact 0-3] [--card <provider> [--th]]` | Draw sample data on a taskbar-coloured strip, using settings.json's colours and appearance. With `--card`, draw that provider's hover card instead. |
 | `--dump-taskbars` | Print taskbars, monitors and the controls measured on each. |
 | `--check-update [owner/repo]` | Ask GitHub for the latest release of this build's repository (or the one given) and say whether it is newer. Saves nothing. Debug builds also read `WINUSAGE_UPDATE_REPO` for the whole app. |
+
+Debug builds also treat themselves as a WinGet install whose update is already in
+winget-pkgs when `WINUSAGE_FAKE_WINGET` is set, for trying the update flow.
 
 `cargo test` covers every provider's response parser (against redacted sample responses in
 `assets/fixtures`), time formatting, retry delays, settings, monitor mapping and the left-slot

@@ -6,7 +6,8 @@ use std::path::PathBuf;
 
 use windows::Win32::System::Com::CoTaskMemFree;
 use windows::Win32::UI::Shell::{
-    FOLDERID_Profile, FOLDERID_RoamingAppData, KNOWN_FOLDER_FLAG, SHGetKnownFolderPath,
+    FOLDERID_LocalAppData, FOLDERID_Profile, FOLDERID_RoamingAppData, KNOWN_FOLDER_FLAG,
+    SHGetKnownFolderPath,
 };
 use windows::core::GUID;
 
@@ -29,4 +30,9 @@ pub fn home_dir() -> Option<PathBuf> {
 /// `C:\Users\<name>\AppData\Roaming`
 pub fn roaming_app_data() -> Option<PathBuf> {
     known_folder(&FOLDERID_RoamingAppData)
+}
+
+/// `C:\Users\<name>\AppData\Local`
+pub fn local_app_data() -> Option<PathBuf> {
+    known_folder(&FOLDERID_LocalAppData)
 }

@@ -21,6 +21,10 @@ pub const CURRENT: &str = env!("CARGO_PKG_VERSION");
 const CHECK_EVERY: Duration = Duration::from_secs(24 * 3600);
 /// How often the background thread wakes to see whether a check is due.
 const WAKE_EVERY: Duration = Duration::from_secs(3600);
+/// After a version shows up in winget-pkgs, wait this long before offering
+/// it to WinGet installs: the winget source is republished some time after
+/// the merge, and until then `winget upgrade` finds nothing.
+const WINGET_PUBLISH_DELAY: Duration = Duration::from_secs(6 * 3600);
 
 /// The newest release found.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -45,6 +49,11 @@ pub struct State {
     pub url: String,
     /// Version the tray notification was already shown for.
     pub notified: String,
+    /// Newest version found in winget-pkgs. WinGet installs are offered a
+    /// release only once it is there.
+    pub winget: String,
+    /// Unix seconds when `winget` was first seen in winget-pkgs.
+    pub winget_seen_at: u64,
 }
 
 fn path() -> Option<PathBuf> {
@@ -78,8 +87,14 @@ impl State {
 
     /// The remembered release, when it belongs to `repo` and is newer than
     /// this build.
-    pub fn newer_release(&self, repo: &str) -> Option<Release> {
-        (self.repo == repo && is_newer(&self.latest, CURRENT))
+    /// For a WinGet install (`winget`) the release must also have been in
+    /// winget-pkgs for `WINGET_PUBLISH_DELAY` at `now` (Unix seconds).
+    pub fn newer_release_for(&self, repo: &str, winget: bool, now: u64) -> Option<Release> {
+        let published = || {
+            let ready = self.winget_seen_at.saturating_add(WINGET_PUBLISH_DELAY.as_secs());
+            self.winget == self.latest && (now >= ready || self.winget_seen_at > now) // clock went back
+        };
+        (self.repo == repo && is_newer(&self.latest, CURRENT) && (!winget || published()))
             .then(|| Release { version: self.latest.clone(), url: self.url.clone() })
     }
 }
@@ -175,7 +190,25 @@ pub fn pending(settings: &Settings) -> Option<Release> {
     if !settings.check_updates {
         return None;
     }
-    State::load().newer_release(&repo()?)
+    State::load().newer_release_for(&repo()?, crate::winget::installed_exe().is_some(), unix_now())
+}
+
+/// WinGet installs: remember when winget-pkgs has the latest release, so it
+/// can be offered. Asks GitHub only between a release and its WinGet merge.
+fn confirm_winget(repo: &str) {
+    if crate::winget::installed_exe().is_none() {
+        return;
+    }
+    let mut state = State::load();
+    if state.repo != repo || !is_newer(&state.latest, CURRENT) || state.winget == state.latest {
+        return;
+    }
+    if crate::winget::has_manifest(&state.latest) == Ok(true) {
+        state.winget = state.latest.clone();
+        // A faked install (debug) skips the publish delay.
+        state.winget_seen_at = if crate::winget::fake() { 0 } else { unix_now() };
+        state.save();
+    }
 }
 
 fn unix_now() -> u64 {
@@ -196,9 +229,12 @@ pub fn spawn(controller: isize, msg: u32) {
                     || state.checked_at > now; // clock went back
                 if due && let Ok(found) = fetch_latest(&repo) {
                     let (latest, url) = found.map(|r| (r.version, r.url)).unwrap_or_default();
-                    let notified = if state.repo == repo { state.notified } else { String::new() };
-                    State { repo: repo.clone(), checked_at: now, latest, url, notified }.save();
+                    let same = state.repo == repo;
+                    let notified = if same { state.notified } else { String::new() };
+                    let (winget, winget_seen_at) = if same { (state.winget, state.winget_seen_at) } else { (String::new(), 0) };
+                    State { repo: repo.clone(), checked_at: now, latest, url, notified, winget, winget_seen_at }.save();
                 }
+                confirm_winget(&repo);
                 post(controller, msg);
             }
             std::thread::sleep(WAKE_EVERY);
@@ -259,6 +295,30 @@ mod tests {
     }
 
     #[test]
+    fn winget_installs_wait_for_the_manifest() {
+        let state = State {
+            repo: "acme/tool".into(),
+            latest: "99.0.0".into(),
+            url: "https://github.com/acme/tool/releases/tag/v99.0.0".into(),
+            ..State::default()
+        };
+        let now = 1_000_000;
+        assert!(state.newer_release_for("acme/tool", false, now).is_some());
+        assert_eq!(state.newer_release_for("acme/tool", true, now), None);
+        // Merged 7 h ago: the winget source has had time to publish it.
+        let merged = State { winget: "99.0.0".into(), winget_seen_at: now - 7 * 3600, ..state.clone() };
+        assert!(merged.newer_release_for("acme/tool", true, now).is_some());
+        // Merged 1 h ago: `winget upgrade` may not find it yet.
+        let fresh = State { winget_seen_at: now - 3600, ..merged.clone() };
+        assert_eq!(fresh.newer_release_for("acme/tool", true, now), None);
+        // Clock went back: offer it rather than wait forever.
+        let future = State { winget_seen_at: now + 3600, ..merged };
+        assert!(future.newer_release_for("acme/tool", true, now).is_some());
+        let older = State { winget: "98.0.0".into(), ..state };
+        assert_eq!(older.newer_release_for("acme/tool", true, now), None);
+    }
+
+    #[test]
     fn remembered_release_must_match_repo_and_be_newer() {
         let state = State {
             repo: "acme/tool".into(),
@@ -266,11 +326,11 @@ mod tests {
             url: "https://github.com/acme/tool/releases/tag/v99.0.0".into(),
             ..State::default()
         };
-        assert_eq!(state.newer_release("acme/tool").map(|r| r.version).as_deref(), Some("99.0.0"));
-        assert_eq!(state.newer_release("acme/other"), None);
+        assert_eq!(state.newer_release_for("acme/tool", false, 0).map(|r| r.version).as_deref(), Some("99.0.0"));
+        assert_eq!(state.newer_release_for("acme/other", false, 0), None);
         let current = State { latest: CURRENT.into(), ..state.clone() };
-        assert_eq!(current.newer_release("acme/tool"), None);
+        assert_eq!(current.newer_release_for("acme/tool", false, 0), None);
         let none = State { latest: String::new(), ..state };
-        assert_eq!(none.newer_release("acme/tool"), None);
+        assert_eq!(none.newer_release_for("acme/tool", false, 0), None);
     }
 }

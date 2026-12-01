@@ -18,6 +18,7 @@ mod time;
 mod tray;
 mod update;
 mod usage;
+mod winget;
 
 use std::time::SystemTime;
 
@@ -278,19 +279,94 @@ fn run_dump_taskbars() -> i32 {
     0
 }
 
+/// Delete `dir` with everything in it. `Ok(false)`: it was not there.
+fn remove_dir_if_present(dir: &std::path::Path) -> std::io::Result<bool> {
+    match std::fs::remove_dir_all(dir) {
+        Ok(()) => Ok(true),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(false),
+        Err(e) => Err(e),
+    }
+}
+
+/// `--cleanup`: remove what `winget uninstall` (or deleting the folder)
+/// leaves behind: the "Start with Windows" entry and `%APPDATA%\WinUsage`.
+/// Closes a running WinUsage first. Other apps' sign-ins are never touched.
+fn run_cleanup() -> i32 {
+    attach_parent_console();
+    let mut anything = false;
+    // Up to 5 s for `still` to turn false.
+    let wait_until_gone = |still: fn() -> bool| {
+        for _ in 0..50 {
+            if !still() {
+                return true;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(100));
+        }
+        !still()
+    };
+    // Settings first: with unsaved changes it stays open (and could write
+    // settings.json again, or keep the exe busy for winget uninstall).
+    if ipc::settings_window_open() {
+        ipc::close_settings_window();
+        if !wait_until_gone(ipc::settings_window_open) {
+            eprintln!("The settings window is still open (unsaved changes?). Close it, then run --cleanup again.");
+            return 1;
+        }
+    }
+    if ipc::widget_running() {
+        ipc::notify_widget(ipc::Notice::Exit);
+        if !wait_until_gone(ipc::widget_running) {
+            eprintln!("WinUsage is still running. Exit it from its tray icon, then run --cleanup again.");
+            return 1;
+        }
+        println!("Closed the running WinUsage.");
+        anything = true;
+    }
+    if system::remove_startup_entry() {
+        println!("Removed the Start with Windows entry.");
+        anything = true;
+    }
+    let mut code = 0;
+    if let Some(dir) = paths::roaming_app_data().map(|p| p.join(settings::APP_DIR)) {
+        match remove_dir_if_present(&dir) {
+            Ok(true) => {
+                println!("Removed {}", dir.display());
+                anything = true;
+            }
+            Ok(false) => {}
+            Err(e) => {
+                eprintln!(
+                    "Could not remove {}: {e}\nClose any window showing that folder and run --cleanup again, or delete the folder by hand.",
+                    dir.display()
+                );
+                code = 1;
+            }
+        }
+    }
+    if !anything && code == 0 {
+        println!("Nothing to remove.");
+    }
+    code
+}
+
 fn already_running() -> bool {
     use windows::Win32::Foundation::{ERROR_ALREADY_EXISTS, GetLastError};
     use windows::Win32::System::Threading::CreateMutexW;
     // SAFETY: named mutex creation; the handle is intentionally kept for the
     // process lifetime.
     unsafe {
-        let handle = CreateMutexW(None, true, windows::core::w!("Local\\WinUsage.SingleInstance"));
+        let handle = CreateMutexW(None, true, ipc::INSTANCE_MUTEX);
         handle.is_ok() && GetLastError() == ERROR_ALREADY_EXISTS
     }
 }
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
+    if args.iter().any(|a| a == "--version") {
+        attach_parent_console();
+        println!("WinUsage {}", update::CURRENT);
+        return;
+    }
     if args.iter().any(|a| a == "--once") {
         std::process::exit(run_once(&args));
     }
@@ -303,6 +379,10 @@ fn main() {
     if args.iter().any(|a| a == "--check-update") {
         std::process::exit(run_check_update(&args));
     }
+    // Before the settings migration below, which would recreate the folder.
+    if args.iter().any(|a| a == "--cleanup") {
+        std::process::exit(run_cleanup());
+    }
     // First run after the rename: bring over settings from the old folder.
     settings::migrate_legacy();
     if args.iter().any(|a| a == "--settings") {
@@ -312,5 +392,21 @@ fn main() {
         return;
     }
     system::migrate_legacy_startup();
+    system::repair_startup();
     std::process::exit(app::run());
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn removes_app_dir_once() {
+        let dir = std::env::temp_dir().join(format!("winusage-cleanup-test-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("settings.json"), "{}").unwrap();
+        assert!(remove_dir_if_present(&dir).unwrap());
+        assert!(!dir.exists());
+        assert!(!remove_dir_if_present(&dir).unwrap());
+    }
 }

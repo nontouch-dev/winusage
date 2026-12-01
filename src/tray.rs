@@ -9,7 +9,7 @@ use windows::Win32::UI::Shell::{
 };
 use windows::Win32::UI::WindowsAndMessaging::{
     AppendMenuW, CreatePopupMenu, DestroyIcon, DestroyMenu, GetCursorPos, HICON,
-    HMENU, IMAGE_ICON, LR_DEFAULTCOLOR, LoadImageW, MF_CHECKED, MF_POPUP, MF_SEPARATOR,
+    HMENU, IMAGE_ICON, LR_DEFAULTCOLOR, LoadImageW, MF_CHECKED, MF_GRAYED, MF_POPUP, MF_SEPARATOR,
     MF_STRING, MF_UNCHECKED, PostMessageW, SM_CXSMICON, SetForegroundWindow, TPM_RETURNCMD,
     TPM_RIGHTBUTTON, TrackPopupMenu, WM_NULL,
 };
@@ -145,6 +145,8 @@ impl Tray {
 
 pub enum MenuItem {
     Item { id: usize, text: String, checked: bool },
+    /// Greyed text that cannot be chosen (the version line).
+    Label { text: String },
     Submenu { text: String, items: Vec<MenuItem> },
     Separator,
 }
@@ -157,6 +159,9 @@ fn append(menu: HMENU, items: &[MenuItem]) {
                 MenuItem::Item { id, text, checked } => {
                     let flags = MF_STRING | if *checked { MF_CHECKED } else { MF_UNCHECKED };
                     let _ = AppendMenuW(menu, flags, *id, &HSTRING::from(text.as_str()));
+                }
+                MenuItem::Label { text } => {
+                    let _ = AppendMenuW(menu, MF_STRING | MF_GRAYED, 0, &HSTRING::from(text.as_str()));
                 }
                 MenuItem::Submenu { text, items } => {
                     if let Ok(sub) = CreatePopupMenu() {

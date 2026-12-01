@@ -11,7 +11,7 @@ use std::time::{Duration, Instant, SystemTime};
 use eframe::egui::{
     self, Align, Align2, Color32, CornerRadius, CursorIcon, FontData, FontDefinitions, FontFamily,
     FontId, Key, Layout, Margin, Pos2, Rect, Response, RichText, Sense, Stroke, StrokeKind,
-    TextureHandle, TextureOptions, Ui, Vec2, ViewportCommand, vec2,
+    TextureHandle, TextureOptions, Ui, Vec2, ViewportCommand, Role, WidgetInfo, vec2,
 };
 
 use crate::ipc::{self, Notice};
@@ -100,6 +100,8 @@ const STRINGS: &[(&str, &str, &str)] = &[
     ("update", "Update", "อัปเดต"),
     ("updateAvailable", "Version {version} is available.", "มีเวอร์ชัน {version} ให้อัปเดตแล้ว"),
     ("openingRelease", "Opening the download page", "กำลังเปิดหน้าดาวน์โหลด"),
+    ("updatingWinget", "Closing WinUsage to update with winget", "กำลังปิด WinUsage เพื่ออัปเดตผ่าน winget"),
+    ("unsavedUpdate", "Unsaved appearance changes. Save or discard them before updating", "มีการแสดงผลที่ยังไม่บันทึก บันทึกหรือยกเลิกก่อนอัปเดต"),
     ("version", "Version", "เวอร์ชัน"),
     ("github", "GitHub", "GitHub"),
     ("openingGithub", "Opening the project page", "กำลังเปิดหน้าโปรเจกต์"),
@@ -374,10 +376,12 @@ impl SettingsApp {
         painter.line_segment([Pos2::new(first_x, rect.top()), Pos2::new(first_x, rect.bottom())], Stroke::new(1.0, LINE));
         for (i, (key, red)) in buttons.into_iter().enumerate() {
             let button = Rect::from_min_size(Pos2::new(first_x + TITLE_H * i as f32, rect.top()), Vec2::splat(TITLE_H));
+            let label = self.t(key);
             let response = ui
                 .interact(button, egui::Id::unique(("win", key)), Sense::click())
                 .on_hover_cursor(CursorIcon::PointingHand)
-                .on_hover_text(self.t(key));
+                .on_hover_text(label);
+            response.widget_info(|| WidgetInfo::labeled(Role::Button, true, label));
             if response.hovered() {
                 painter.rect_filled(button, 0, if red { CLOSE_RED } else { HOVER_BG });
             }
@@ -502,6 +506,7 @@ impl SettingsApp {
                     ui.label(RichText::new(text).color(UPDATE_TEXT));
                 }, |ui| {
                     let (rect, response) = ui.allocate_exact_size(vec2(CONTROL_W, ROW_H), Sense::click());
+                    response.widget_info(|| WidgetInfo::labeled(Role::Button, true, label));
                     let (fill, fg) = if response.hovered() {
                         (Color32::WHITE, Color32::BLACK)
                     } else {
@@ -513,6 +518,27 @@ impl SettingsApp {
                 });
             });
         if clicked {
+            self.update_now(ui.ctx(), &release);
+        }
+    }
+
+    /// The banner's Update. A WinGet install hands the update to the widget
+    /// process (or starts the winget helper itself when no widget runs) and
+    /// closes this window, so winget can replace the exe. Otherwise, or when
+    /// that fails, open the release page.
+    fn update_now(&mut self, ctx: &egui::Context, release: &Release) {
+        let Some(exe) = crate::winget::installed_exe() else {
+            system::open_url(&release.url);
+            self.show_status("openingRelease", false);
+            return;
+        };
+        if self.dirty() {
+            self.show_status("unsavedUpdate", true);
+        } else if ipc::notify_widget(Notice::StartUpdate) || crate::winget::start_upgrade(&exe) {
+            self.show_status("updatingWinget", false);
+            self.close_armed = true;
+            ctx.send_viewport_cmd(ViewportCommand::Close);
+        } else {
             system::open_url(&release.url);
             self.show_status("openingRelease", false);
         }
@@ -772,6 +798,7 @@ impl SettingsApp {
                 let font = FontId::proportional(FONT);
                 let size = ui.painter().layout_no_wrap(label.to_string(), font.clone(), MUTED).size();
                 let (rect, response) = ui.allocate_exact_size(size, Sense::click());
+                response.widget_info(|| WidgetInfo::labeled(Role::Link, true, label));
                 let color = if response.hovered() { Color32::WHITE } else { MUTED };
                 let painter = ui.painter();
                 painter.text(rect.left_center(), Align2::LEFT_CENTER, label, font, color);
@@ -869,6 +896,7 @@ fn paint_button(ui: &Ui, rect: Rect, text: &str, filled: bool, enabled: bool) {
 fn flat_button(ui: &mut Ui, text: &str, width: f32, enabled: bool) -> Response {
     let sense = if enabled { Sense::click() } else { Sense::hover() };
     let (rect, response) = ui.allocate_exact_size(vec2(width, ROW_H), sense);
+    response.widget_info(|| WidgetInfo::labeled(Role::Button, enabled, text));
     paint_button(ui, rect, text, enabled && response.hovered(), enabled);
     if enabled { response.on_hover_cursor(CursorIcon::PointingHand) } else { response }
 }
@@ -896,6 +924,7 @@ fn toggle_pair(
         let selected = (i == 1) == right_on;
         let sense = if enabled { Sense::click() } else { Sense::hover() };
         let response = ui.interact(half, id.with(i), sense);
+        response.widget_info(|| WidgetInfo::selected(Role::RadioButton, enabled, selected, text));
         paint_button(ui, half, text, selected || (enabled && response.hovered()), enabled);
         if enabled && response.on_hover_cursor(CursorIcon::PointingHand).clicked() {
             clicked = Some(i == 1);
@@ -1082,5 +1111,40 @@ pub fn run() -> i32 {
     ) {
         Ok(()) => 0,
         Err(_) => 1,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use egui::accesskit::{Node, Toggled};
+
+    /// Run one frame with accesskit on and return the nodes it reported.
+    fn accessible_nodes(add: impl FnMut(&mut Ui)) -> Vec<Node> {
+        let ctx = egui::Context::default();
+        ctx.enable_accesskit();
+        let mut add = add;
+        let mut output = ctx.run_ui(Default::default(), |ui| add(ui));
+        output.textures_delta.clear(); // no renderer here
+        output.platform_output.accesskit_update.map(|u| u.nodes.into_iter().map(|(_, n)| n).collect()).unwrap_or_default()
+    }
+
+    #[test]
+    fn painted_buttons_have_names_for_screen_readers() {
+        let nodes = accessible_nodes(|ui| {
+            flat_button(ui, "Save", 60.0, true);
+        });
+        assert!(nodes.iter().any(|n| n.label() == Some("Save")), "flat_button has no accessible name");
+    }
+
+    #[test]
+    fn toggle_pair_reports_which_side_is_on() {
+        let nodes = accessible_nodes(|ui| {
+            toggle_pair(ui, "test", "Off", "On", true, true, 0.0);
+        });
+        // egui reports a selected radio-style button as toggled ("checked").
+        let state = |label| nodes.iter().find(|n| n.label() == Some(label)).and_then(Node::toggled);
+        assert_eq!(state("On"), Some(Toggled::True));
+        assert_eq!(state("Off"), Some(Toggled::False));
     }
 }
